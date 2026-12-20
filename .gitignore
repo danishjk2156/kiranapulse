@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+apps/web/.next/
+apps/web/out/
+apps/web/public/sw.js
+apps/web/public/sw.js.map
+dist/
+build/
+
+# IDE & OS
+.DS_Store
+Thumbs.db
