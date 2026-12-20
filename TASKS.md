@@ -2,7 +2,7 @@
 
 ## Phase 1: Days 1–3 — Schema, Master SKU Catalogue & Tiered AI Parser
 - [x] **T1.1:** Initialize monorepo (`apps/web` Next.js 15 + `apps/api` FastAPI) and configure `.env.example` files.
-- [ ] **T1.2:** Apply Supabase SQL migrations (`shops`, `master_skus` with `pg_trgm`, `shop_inventory`, `orders`, `mesh_relays`, `khata_accounts`, `khata_ledger`, `dpdp_consents`).
+- [x] **T1.2:** Apply Supabase SQL migrations (`shops`, `master_skus` with `pg_trgm`, `shop_inventory`, `orders`, `mesh_relays`, `khata_accounts`, `khata_ledger`, `dpdp_consents`). *(Applied to Neon Postgres 18)*
 - [x] **T1.3:** Build `scripts/seed_chennai_cluster.py` with 300–500 Indian FMCG SKUs + 5 Triplicane shops within 1 km (Senthil Stores out of Aavin Milk 1L; Shop B 180 m away stocked).
 - [x] **T1.4:** Implement tiered Gemini parser (`3.5-flash-lite` primary + `3.8-flash` fallback for `< 0.82` confidence) for distributor bills, Tamil/English voice notes, and handwritten *parchis*.
 - [x] **T1.5:** Implement PostgreSQL `pg_trgm` fuzzy matcher + `/api/v1/ingest/*` endpoints + unit tests.
