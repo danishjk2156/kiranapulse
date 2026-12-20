@@ -71,6 +71,9 @@ class OrdersRepository:
     async def get_store_info(
         self, shop_id_or_slug: str, customer_phone: str = "+919840200001"
     ) -> StoreInfoResponse:
+        if self.database_url:
+            return await self._get_store_info_postgres(shop_id_or_slug, customer_phone)
+
         bundle = self._load_bundle()
         shop = next(
             (
@@ -133,6 +136,83 @@ class OrdersRepository:
             khata_remaining_limit=remaining,
             featured_items=featured,
         )
+
+    async def _get_store_info_postgres(
+        self, shop_id_or_slug: str, customer_phone: str
+    ) -> StoreInfoResponse:
+        import asyncpg
+
+        conn = await asyncpg.connect(self.database_url)
+        try:
+            shop = await conn.fetchrow(
+                "SELECT * FROM shops WHERE id::text = $1 OR slug = $1 LIMIT 1",
+                shop_id_or_slug,
+            )
+            if not shop:
+                raise APIError(404, "SHOP_NOT_FOUND", f"Shop '{shop_id_or_slug}' not found")
+
+            cust = await conn.fetchrow(
+                "SELECT id FROM customers WHERE phone = $1 LIMIT 1",
+                customer_phone,
+            )
+            khata = None
+            if cust:
+                khata = await conn.fetchrow(
+                    """
+                    SELECT id, credit_limit, current_balance
+                    FROM khata_accounts
+                    WHERE shop_id = $1::uuid AND customer_id = $2::uuid
+                    LIMIT 1
+                    """,
+                    shop["id"],
+                    cust["id"],
+                )
+
+            limit = to_money(khata["credit_limit"]) if khata else Decimal("2000.00")
+            balance = to_money(khata["current_balance"]) if khata else Decimal("0.00")
+            remaining = to_money(max(Decimal("0.00"), limit - balance))
+
+            item_rows = await conn.fetch(
+                """
+                SELECT m.id AS sku_id, m.canonical_name, m.category, m.unit_size,
+                       si.selling_price, si.stock_qty
+                FROM shop_inventory si
+                JOIN master_skus m ON m.id = si.sku_id
+                WHERE si.shop_id = $1::uuid
+                  AND si.is_published = true
+                  AND si.stock_qty > 0
+                ORDER BY m.canonical_name ASC
+                LIMIT 12
+                """,
+                shop["id"],
+            )
+            featured = [
+                StoreCatalogItem(
+                    sku_id=str(r["sku_id"]),
+                    canonical_name=r["canonical_name"],
+                    category=r["category"],
+                    unit_size=r["unit_size"],
+                    selling_price=to_money(r["selling_price"]),
+                    stock_qty=to_money(r["stock_qty"]),
+                )
+                for r in item_rows
+            ]
+
+            return StoreInfoResponse(
+                shop_id=str(shop["id"]),
+                slug=shop["slug"],
+                name=shop["name"],
+                owner_name=shop["owner_name"],
+                upi_vpa=shop["upi_vpa"],
+                trust_score=int(shop["trust_score"]),
+                khata_account_id=str(khata["id"]) if khata else None,
+                khata_credit_limit=limit,
+                khata_current_balance=balance,
+                khata_remaining_limit=remaining,
+                featured_items=featured,
+            )
+        finally:
+            await conn.close()
 
     async def checkout(self, payload: OrderCheckoutRequest) -> OrderCheckoutResponse:
         total_amount = to_money(

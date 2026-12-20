@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/dashboard", label: "Console", index: "02" },
   { href: "/dashboard/restock", label: "Restock", index: "03" },
   { href: "/dashboard/qr", label: "QR Card", index: "04" },
+  { href: "/demo", label: "Demo", index: "05" },
 ] as const;
 
 export function SiteHeader({

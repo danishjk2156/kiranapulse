@@ -203,6 +203,13 @@ export function LandingExperience() {
 
             <div className="hero-stagger mt-8 flex flex-wrap items-center gap-3">
               <Link
+                href="/demo"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#F7F5F0] px-6 text-sm font-semibold text-[#0F5C4D] transition-transform duration-150 hover:bg-[#EFEAE0] active:scale-[0.98]"
+              >
+                Start Guided Demo
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
                 href="/store/senthil-stores"
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#C8552E] px-6 text-sm font-semibold text-[#F7F5F0] transition-transform duration-150 hover:bg-[#B24926] active:scale-[0.98]"
               >
